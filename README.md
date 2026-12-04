@@ -72,7 +72,7 @@ php artisan vendor:publish --tag=language
 php artisan vendor:publish --tag=language-flags
 ```
 
-This will copy flag images to `public/vendor/language/flags/` where you can replace them with your custom flags. The package will automatically use your custom flags if they exist, otherwise it will use the default package flags.
+This will copy flag images to `public/vendor/language/flags/` where you can replace them with your custom flags. The package will automatically use your custom flags if they exist, otherwise the default package flags are served from the `languages/flags/{code}.png` route, so no publishing is required.
 
 ### 4. Migrate
 

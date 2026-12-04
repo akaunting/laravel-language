@@ -17,3 +17,8 @@ Route::group([
         Route::get('/{locale}/home', $controller . '@home')->name('home');
     }
 });
+
+// Serve bundled flag images, so flags work without publishing assets
+Route::get(config('language.prefix') . '/flags/{code}.png', 'Akaunting\Language\Controllers\Flag')
+    ->where('code', '[A-Za-z]{2}')
+    ->name('language::flag');

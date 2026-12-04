@@ -208,8 +208,17 @@ class LanguageTest extends TestCase
         $path = Language::flagPath('us');
 
         $this->assertIsString($path);
-        $this->assertStringContainsString('flags/us.png', $path);
-        $this->assertStringContainsString('vendor/akaunting/language', $path);
+        $this->assertEquals('http://localhost/languages/flags/us.png', $path);
+    }
+
+    /** @test */
+    public function it_serves_package_flag_images()
+    {
+        $this->get('/languages/flags/tr.png')
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'image/png');
+
+        $this->get('/languages/flags/xx.png')->assertStatus(404);
     }
 
     /** @test */
