@@ -222,4 +222,13 @@ class LanguageTest extends TestCase
             @rmdir(dirname(dirname($customDir)));
         }
     }
+
+    public function test_invalid_mode_config_falls_back_to_defaults()
+    {
+        config(['language.mode' => ['code' => 'invalid']]);
+
+        $this->assertEquals('English (US)', Language::getName('en'));
+        $this->assertEquals('ltr', Language::direction('en'));
+        $this->assertEquals('en', Language::getCode('English (US)'));
+    }
 }

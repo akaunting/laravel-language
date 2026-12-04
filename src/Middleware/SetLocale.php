@@ -21,7 +21,7 @@ class SetLocale
         }
 
         // Set app language
-        \App::setLocale($locale);
+        app()->setLocale($locale);
 
         // Set carbon language
         if (config('language.carbon')) {
@@ -40,7 +40,11 @@ class SetLocale
                 $locale = explode('-', $locale)[0];
             }
 
-            \Date::setLocale($locale);
+            if (class_exists('Jenssegers\Date\Date')) {
+                \Jenssegers\Date\Date::setLocale($locale);
+            } elseif (class_exists('Date')) {
+                \Date::setLocale($locale);
+            }
         }
     }
 
@@ -146,11 +150,13 @@ class SetLocale
         }
 
         // Match through the language list (zh-CN => cn in short mode)
-        $mode = config('language.mode.code', 'short');
+        $mode = config('language.mode.code') === 'long' ? 'long' : 'short';
 
-        foreach (config('language.all', []) as $language) {
-            if (strcasecmp($language['long'], $tag) === 0 && in_array($language[$mode], $allowed, true)) {
-                return $language[$mode];
+        foreach (config('language.all') ?: [] as $language) {
+            $code = $language[$mode] ?? null;
+
+            if (strcasecmp($language['long'] ?? '', $tag) === 0 && in_array($code, $allowed, true)) {
+                return $code;
             }
         }
 
@@ -177,8 +183,8 @@ class SetLocale
 
         if (!empty($user->locale) && is_string($user->locale)) {
             $this->setLocale($user->locale);
-        } elseif (session()->has('locale')) {
-            $this->setLocale(session('locale'));
+        } elseif ($locale = $this->getSessionLocale(request())) {
+            $this->setLocale($locale);
         } else {
             $this->setDefaultLocale();
         }
@@ -193,11 +199,29 @@ class SetLocale
      */
     public function setSystemLocale($request): void
     {
-        if ($request->session()->has('locale')) {
-            $this->setLocale(session('locale'));
+        if ($locale = $this->getSessionLocale($request)) {
+            $this->setLocale($locale);
         } else {
             $this->setDefaultLocale();
         }
+    }
+
+    /**
+     * Get the locale stored in the session, if the request has a session.
+     *
+     * @param \Illuminate\Http\Request $request
+     *
+     * @return string|null
+     */
+    protected function getSessionLocale($request): ?string
+    {
+        if (!$request->hasSession()) {
+            return null;
+        }
+
+        $locale = $request->session()->get('locale');
+
+        return is_string($locale) && $locale !== '' ? $locale : null;
     }
 
     /**
