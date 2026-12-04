@@ -66,8 +66,8 @@ class Language extends Controller
             ? $this->getUrlFromReferer($locale, $request)
             : $this->getUrlFromSession($locale, $request);
 
-        // Never redirect to a language route, it would switch the locale again or loop
-        if (!$url || $this->isLanguageRoute($url)) {
+        // Never redirect to another site, or to a language route (it would switch the locale again or loop)
+        if (!$url || !$this->isSafeUrl($url, $request) || $this->isLanguageRoute($url)) {
             $url = config('language.url') ? url('/' . $locale) : url('/');
         }
 
@@ -152,5 +152,38 @@ class Language extends Controller
         $segments = array_values(array_filter($segments, 'strlen'));
 
         return count($segments) === 2 && in_array($segments[1], ['back', 'home'], true);
+    }
+
+    /**
+     * Check if the url stays on this application.
+     *
+     * @param string                   $url
+     * @param \Illuminate\Http\Request $request
+     *
+     * @return bool
+     */
+    private function isSafeUrl(string $url, Request $request): bool
+    {
+        $parts = parse_url($url);
+
+        if ($parts === false) {
+            return false;
+        }
+
+        // Relative path like /products, but not protocol relative //evil.com
+        if (!isset($parts['host'])) {
+            return !isset($parts['scheme']) && strpos($url, '//') !== 0 && strpos($url, '\\') === false;
+        }
+
+        if (isset($parts['scheme']) && !in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+            return false;
+        }
+
+        $hosts = array_filter([
+            $request->getHost(),
+            parse_url((string) config('app.url'), PHP_URL_HOST),
+        ]);
+
+        return in_array(strtolower($parts['host']), array_map('strtolower', $hosts), true);
     }
 }

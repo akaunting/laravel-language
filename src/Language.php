@@ -103,7 +103,7 @@ class Language
     public static function allowed(?string $locale = null)
     {
         if ($locale) {
-            return in_array($locale, array_keys(self::allowed()));
+            return in_array($locale, array_keys(self::allowed()), true);
         }
 
         if (config('language.allowed')) {

@@ -90,9 +90,12 @@ class SetLocale
             return [];
         }
 
+        // Limit the work done for oversized headers
+        $parts = array_slice(explode(',', substr($header, 0, 1024)), 0, 20);
+
         $languages = [];
 
-        foreach (explode(',', $header) as $index => $part) {
+        foreach ($parts as $index => $part) {
             $segments = explode(';', $part);
             $tag = str_replace('_', '-', trim($segments[0]));
 
@@ -207,8 +210,10 @@ class SetLocale
      */
     public function handle($request, Closure $next)
     {
-        if ($request->has('lang')) {
-            $this->setLocale($request->get('lang'));
+        $lang = $request->input('lang');
+
+        if (is_string($lang) && $lang !== '') {
+            $this->setLocale($lang);
         } elseif (auth()->check()) {
             $this->setUserLocale();
         } else {
