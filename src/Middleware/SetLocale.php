@@ -3,7 +3,6 @@
 namespace Akaunting\Language\Middleware;
 
 use Closure;
-use Jenssegers\Agent\Agent;
 
 class SetLocale
 {
@@ -52,13 +51,116 @@ class SetLocale
      */
     public function setDefaultLocale(): void
     {
-        if (config('language.auto')) {
-            $languages = (new Agent())->languages();
+        $locale = config('language.auto') ? $this->getBrowserLocale() : null;
 
-            $this->setLocale(reset($languages));
-        } else {
-            $this->setLocale(config('app.locale'));
+        $this->setLocale($locale ?? config('app.locale'));
+    }
+
+    /**
+     * Get the first allowed locale from the browser's Accept-Language header.
+     *
+     * Returns null when the header is missing (e.g. crawlers like Googlebot)
+     * or none of the requested languages is allowed.
+     *
+     * @return string|null
+     */
+    protected function getBrowserLocale(): ?string
+    {
+        $allowed = array_keys(language()->allowed());
+
+        foreach ($this->parseAcceptLanguage(request()->header('Accept-Language')) as $tag) {
+            if ($locale = $this->matchAllowedLocale($tag, $allowed)) {
+                return $locale;
+            }
         }
+
+        return null;
+    }
+
+    /**
+     * Parse an Accept-Language header into language tags ordered by preference.
+     *
+     * @param mixed $header
+     *
+     * @return array<int, string>
+     */
+    protected function parseAcceptLanguage($header): array
+    {
+        if (!is_string($header) || trim($header) === '') {
+            return [];
+        }
+
+        $languages = [];
+
+        foreach (explode(',', $header) as $index => $part) {
+            $segments = explode(';', $part);
+            $tag = str_replace('_', '-', trim($segments[0]));
+
+            if ($tag === '' || $tag === '*') {
+                continue;
+            }
+
+            $quality = 1.0;
+
+            foreach (array_slice($segments, 1) as $param) {
+                $param = trim($param);
+
+                if (stripos($param, 'q=') === 0) {
+                    $quality = (float) substr($param, 2);
+                }
+            }
+
+            if ($quality <= 0) {
+                continue;
+            }
+
+            $languages[] = ['tag' => $tag, 'quality' => $quality, 'index' => $index];
+        }
+
+        // Highest quality first, header order on ties
+        usort($languages, function ($a, $b) {
+            return [$b['quality'], $a['index']] <=> [$a['quality'], $b['index']];
+        });
+
+        return array_column($languages, 'tag');
+    }
+
+    /**
+     * Match a browser language tag against the allowed locales.
+     *
+     * @param string             $tag
+     * @param array<int, string> $allowed
+     *
+     * @return string|null
+     */
+    protected function matchAllowedLocale(string $tag, array $allowed): ?string
+    {
+        // Exact match, case insensitive (en-us => en-US)
+        foreach ($allowed as $locale) {
+            if (strcasecmp($locale, $tag) === 0) {
+                return $locale;
+            }
+        }
+
+        // Match through the language list (zh-CN => cn in short mode)
+        $mode = config('language.mode.code', 'short');
+
+        foreach (config('language.all', []) as $language) {
+            if (strcasecmp($language['long'], $tag) === 0 && in_array($language[$mode], $allowed, true)) {
+                return $language[$mode];
+            }
+        }
+
+        // Match by primary language (tr-TR => tr, de => de-DE)
+        $primary = strtolower(explode('-', $tag)[0]);
+
+        foreach ($allowed as $locale) {
+            if (strtolower(explode('-', $locale)[0]) === $primary) {
+                return $locale;
+            }
+        }
+
+        return null;
     }
 
     /**
