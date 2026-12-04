@@ -362,7 +362,11 @@ class Language
             return asset('vendor/language/flags/' . $code . '.png');
         }
         
-        // Fall back to package flags
+        // Fall back to package flags served by the package route
+        if (app('router')->has('language::flag')) {
+            return route('language::flag', ['code' => $code]);
+        }
+
         return asset('vendor/akaunting/language/src/Resources/assets/img/flags/' . $code . '.png');
     }
 }
