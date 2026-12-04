@@ -60,6 +60,18 @@ class ControllerTest extends TestCase
     }
 
     /** @test */
+    public function back_route_does_not_redirect_to_itself()
+    {
+        config(['language.back' => 'referer']);
+
+        $response = $this->get('/languages/tr/back', [
+            'referer' => 'http://localhost/languages/tr/back',
+        ]);
+
+        $response->assertRedirect('http://localhost');
+    }
+
+    /** @test */
     public function controller_stores_locale_in_session_for_guests()
     {
         $response = $this->get('/languages/es/back');

@@ -63,11 +63,12 @@ class Language extends Controller
             ? $this->getUrlFromReferer($locale, $request)
             : $this->getUrlFromSession($locale, $request);
 
-        return redirect(
-            $url
-            ? $url
-            : (config('language.url') ? url('/' . $locale) : url('/'))
-        );
+        // Prevent redirect loop when the back url is the language route itself
+        if (!$url || $url === $request->fullUrl() || $url === $request->url()) {
+            $url = config('language.url') ? url('/' . $locale) : url('/');
+        }
+
+        return redirect($url);
     }
 
     /**
