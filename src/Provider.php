@@ -4,7 +4,6 @@ namespace Akaunting\Language;
 
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
-use Jenssegers\Agent\AgentServiceProvider;
 
 class Provider extends ServiceProvider
 {
@@ -37,8 +36,6 @@ class Provider extends ServiceProvider
         $this->loadViewsFrom(__DIR__ . '/Resources/views', 'language');
 
         $router->aliasMiddleware('language', config('language.middleware'));
-
-        $this->app->register(AgentServiceProvider::class);
 
         $this->app->singleton('language', function ($app): Language {
             return new Language($app);
