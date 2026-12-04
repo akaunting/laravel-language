@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Facade as BaseFacade;
  * @method static string getShortCode(string $long = 'default')
  * @method static string getName(string $code = 'default')
  * @method static string direction(string $code = 'default')
- * @method static string flagPath(string $code)
+ * @method static string flagPath(string $code = 'default')
  *
  * @see \Akaunting\Language\Language
  */
