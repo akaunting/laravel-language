@@ -95,7 +95,9 @@ Default values can be modified also on `config/language.php`
 - carbon: Sets briannesbitt/carbon translator language
 - date: Sets jenssegers/date translator language
 - home: Make home route available
-- auto: Sets language automatically depending on user's browser config
+- url: Add the language code as the first segment of the redirected url (`/tr/products` becomes `/en/products`)
+- back: Where the back route returns to, `session` (previous url) or `referer`. Only urls of the application are followed, anything else redirects home
+- auto: Sets language automatically depending on user's browser config. The first browser language (by `Accept-Language` priority) that is in `allowed` is used, otherwise `app.locale`
 - prefix: Prefix of routes URI to set locale
 - middleware: default middleware to set locale
 - controller: default controller to handle locale
@@ -118,6 +120,10 @@ Route::group(['middleware' => 'language'], function () {
 
 });
 ```
+
+The middleware also works without a session (e.g. API routes): it then uses the `lang` parameter, the user's locale or the browser language.
+
+Locale order: `?lang=` parameter, then the logged-in user's `locale` column, then the session, then the browser language (`auto`), then `app.locale`. If the `users` table has no `locale` column, the selected locale is kept in the session.
 
 ### URL
 
