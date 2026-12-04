@@ -105,4 +105,30 @@ class ControllerTest extends TestCase
         $locale = session('locale');
         $this->assertTrue($locale === null || $locale === config('app.locale'));
     }
+
+    public function test_back_route_keeps_the_full_path_when_locale_is_in_url()
+    {
+        config(['language.url' => true]);
+
+        $this->withSession(['_previous.url' => 'http://localhost/tr/products/5?page=2'])
+            ->get('/languages/en/back')
+            ->assertRedirect('http://localhost/en/products/5?page=2');
+    }
+
+    public function test_back_route_adds_locale_to_url_without_locale()
+    {
+        config(['language.url' => true, 'language.back' => 'referer']);
+
+        $this->get('/languages/de/back', ['referer' => 'http://localhost/products/5'])
+            ->assertRedirect('http://localhost/de/products/5');
+    }
+
+    public function test_back_route_does_not_redirect_to_language_route_when_locale_is_in_url()
+    {
+        config(['language.url' => true]);
+
+        $this->withSession(['_previous.url' => 'http://localhost/languages/tr/back'])
+            ->get('/languages/en/back')
+            ->assertRedirect('http://localhost/en');
+    }
 }
