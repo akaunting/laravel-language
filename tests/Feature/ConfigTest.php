@@ -6,8 +6,7 @@ use Akaunting\Language\Tests\TestCase;
 
 class ConfigTest extends TestCase
 {
-    /** @test */
-    public function config_has_all_required_keys()
+    public function test_config_has_all_required_keys()
     {
         $config = config('language');
 
@@ -25,8 +24,7 @@ class ConfigTest extends TestCase
         $this->assertArrayHasKey('all', $config);
     }
 
-    /** @test */
-    public function config_mode_has_code_and_name()
+    public function test_config_mode_has_code_and_name()
     {
         $mode = config('language.mode');
 
@@ -34,8 +32,7 @@ class ConfigTest extends TestCase
         $this->assertArrayHasKey('name', $mode);
     }
 
-    /** @test */
-    public function config_flags_has_required_settings()
+    public function test_config_flags_has_required_settings()
     {
         $flags = config('language.flags');
 
@@ -45,8 +42,7 @@ class ConfigTest extends TestCase
         $this->assertArrayHasKey('img_class', $flags);
     }
 
-    /** @test */
-    public function config_all_languages_is_array()
+    public function test_config_all_languages_is_array()
     {
         $languages = config('language.all');
 
@@ -54,8 +50,7 @@ class ConfigTest extends TestCase
         $this->assertNotEmpty($languages);
     }
 
-    /** @test */
-    public function config_all_languages_have_required_keys()
+    public function test_config_all_languages_have_required_keys()
     {
         $languages = config('language.all');
         $first = $languages[0];
@@ -67,8 +62,7 @@ class ConfigTest extends TestCase
         $this->assertArrayHasKey('native', $first);
     }
 
-    /** @test */
-    public function config_allowed_languages_is_array()
+    public function test_config_allowed_languages_is_array()
     {
         $allowed = config('language.allowed');
 

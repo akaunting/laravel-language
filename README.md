@@ -20,6 +20,7 @@ This package allows switching locale easily on Laravel projects. It's so simple 
 | 10.x    | 8.1 - 8.3 | ^2.0    |
 | 11.x    | 8.2 - 8.4 | ^2.0    |
 | 12.x    | 8.2 - 8.5 | ^2.0    |
+| 13.x    | 8.3 - 8.5 | ^2.1    |
 
 **Top features:**
 

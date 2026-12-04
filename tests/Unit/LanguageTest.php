@@ -7,8 +7,7 @@ use Akaunting\Language\Tests\TestCase;
 
 class LanguageTest extends TestCase
 {
-    /** @test */
-    public function it_can_get_allowed_languages()
+    public function test_it_can_get_allowed_languages()
     {
         $allowed = Language::allowed();
 
@@ -16,16 +15,14 @@ class LanguageTest extends TestCase
         $this->assertArrayHasKey('en', $allowed);
     }
 
-    /** @test */
-    public function it_can_check_if_language_is_allowed()
+    public function test_it_can_check_if_language_is_allowed()
     {
         $this->assertTrue(Language::allowed('en'));
         $this->assertTrue(Language::allowed('tr'));
         $this->assertFalse(Language::allowed('invalid'));
     }
 
-    /** @test */
-    public function it_can_get_language_name()
+    public function test_it_can_get_language_name()
     {
         $name = Language::getName('en');
 
@@ -33,8 +30,7 @@ class LanguageTest extends TestCase
         $this->assertNotEmpty($name);
     }
 
-    /** @test */
-    public function it_can_get_language_names_from_codes()
+    public function test_it_can_get_language_names_from_codes()
     {
         $names = Language::names(['en', 'tr', 'es']);
 
@@ -44,16 +40,14 @@ class LanguageTest extends TestCase
         $this->assertArrayHasKey('es', $names);
     }
 
-    /** @test */
-    public function it_can_get_language_direction()
+    public function test_it_can_get_language_direction()
     {
         $direction = Language::direction('en');
 
         $this->assertEquals('ltr', $direction);
     }
 
-    /** @test */
-    public function it_can_get_long_code_from_short()
+    public function test_it_can_get_long_code_from_short()
     {
         $long = Language::getLongCode('en');
 
@@ -61,16 +55,14 @@ class LanguageTest extends TestCase
         $this->assertStringContainsString('-', $long);
     }
 
-    /** @test */
-    public function it_can_get_short_code_from_long()
+    public function test_it_can_get_short_code_from_long()
     {
         $short = Language::getShortCode('en-GB');
 
         $this->assertEquals('en', $short);
     }
 
-    /** @test */
-    public function it_can_get_country_code()
+    public function test_it_can_get_country_code()
     {
         $country = Language::country('en');
 
@@ -78,8 +70,7 @@ class LanguageTest extends TestCase
         $this->assertEquals(2, strlen($country));
     }
 
-    /** @test */
-    public function it_can_get_language_codes_from_names()
+    public function test_it_can_get_language_codes_from_names()
     {
         $codes = Language::codes(['English', 'Turkish']);
 
@@ -87,8 +78,7 @@ class LanguageTest extends TestCase
         $this->assertArrayHasKey('English', $codes);
     }
 
-    /** @test */
-    public function it_can_get_language_directions()
+    public function test_it_can_get_language_directions()
     {
         $directions = Language::directions(['en', 'ar']);
 
@@ -99,8 +89,7 @@ class LanguageTest extends TestCase
         $this->assertEquals('rtl', $directions['ar']);
     }
 
-    /** @test */
-    public function it_can_generate_back_url()
+    public function test_it_can_generate_back_url()
     {
         $url = Language::back('tr');
 
@@ -108,8 +97,7 @@ class LanguageTest extends TestCase
         $this->assertStringContainsString('tr', $url);
     }
 
-    /** @test */
-    public function it_can_generate_home_url()
+    public function test_it_can_generate_home_url()
     {
         $url = Language::home('tr');
 
@@ -117,8 +105,7 @@ class LanguageTest extends TestCase
         $this->assertStringContainsString('tr', $url);
     }
 
-    /** @test */
-    public function it_can_get_code_from_name()
+    public function test_it_can_get_code_from_name()
     {
         // Set default locale first
         app()->setLocale('en');
@@ -128,24 +115,21 @@ class LanguageTest extends TestCase
         $this->assertIsString($code);
     }
 
-    /** @test */
-    public function it_returns_default_long_code_when_not_found()
+    public function test_it_returns_default_long_code_when_not_found()
     {
         $long = Language::getLongCode('xyz');
 
         $this->assertEquals('en-GB', $long);
     }
 
-    /** @test */
-    public function it_returns_default_short_code_when_not_found()
+    public function test_it_returns_default_short_code_when_not_found()
     {
         $short = Language::getShortCode('xyz-XY');
 
         $this->assertEquals('en', $short);
     }
 
-    /** @test */
-    public function it_can_get_default_country_code()
+    public function test_it_can_get_default_country_code()
     {
         app()->setLocale('en');
 
@@ -155,8 +139,7 @@ class LanguageTest extends TestCase
         $this->assertEquals(2, strlen($country));
     }
 
-    /** @test */
-    public function it_can_get_default_language_name()
+    public function test_it_can_get_default_language_name()
     {
         app()->setLocale('en');
 
@@ -166,8 +149,7 @@ class LanguageTest extends TestCase
         $this->assertNotEmpty($name);
     }
 
-    /** @test */
-    public function it_can_get_default_direction()
+    public function test_it_can_get_default_direction()
     {
         app()->setLocale('en');
 
@@ -176,16 +158,14 @@ class LanguageTest extends TestCase
         $this->assertEquals('ltr', $direction);
     }
 
-    /** @test */
-    public function it_can_render_flag_view()
+    public function test_it_can_render_flag_view()
     {
         $view = Language::flag('en');
 
         $this->assertInstanceOf(\Illuminate\Contracts\View\View::class, $view);
     }
 
-    /** @test */
-    public function it_can_render_default_flag_view()
+    public function test_it_can_render_default_flag_view()
     {
         app()->setLocale('en');
 
@@ -194,16 +174,14 @@ class LanguageTest extends TestCase
         $this->assertInstanceOf(\Illuminate\Contracts\View\View::class, $view);
     }
 
-    /** @test */
-    public function it_can_render_flags_view()
+    public function test_it_can_render_flags_view()
     {
         $view = Language::flags();
 
         $this->assertInstanceOf(\Illuminate\Contracts\View\View::class, $view);
     }
 
-    /** @test */
-    public function it_returns_package_flag_path_when_custom_not_exists()
+    public function test_it_returns_package_flag_path_when_custom_not_exists()
     {
         $path = Language::flagPath('us');
 
@@ -211,8 +189,7 @@ class LanguageTest extends TestCase
         $this->assertEquals('http://localhost/languages/flags/us.png', $path);
     }
 
-    /** @test */
-    public function it_serves_package_flag_images()
+    public function test_it_serves_package_flag_images()
     {
         $this->get('/languages/flags/tr.png')
             ->assertStatus(200)
@@ -221,8 +198,7 @@ class LanguageTest extends TestCase
         $this->get('/languages/flags/xx.png')->assertStatus(404);
     }
 
-    /** @test */
-    public function it_returns_custom_flag_path_when_exists()
+    public function test_it_returns_custom_flag_path_when_exists()
     {
         // Create a mock custom flag
         $customDir = public_path('vendor/language/flags');

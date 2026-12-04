@@ -6,8 +6,7 @@ use Akaunting\Language\Tests\TestCase;
 
 class ViewTest extends TestCase
 {
-    /** @test */
-    public function flag_blade_view_can_be_rendered()
+    public function test_flag_blade_view_can_be_rendered()
     {
         $view = view('language::flag', ['code' => 'us', 'name' => 'English']);
 
@@ -17,8 +16,7 @@ class ViewTest extends TestCase
         $this->assertStringContainsString('English', $html);
     }
 
-    /** @test */
-    public function vendor_override_mechanism_is_configured()
+    public function test_vendor_override_mechanism_is_configured()
     {
         // Verify that view namespace is configured to check vendor path first
         $finder = view()->getFinder();
@@ -35,8 +33,7 @@ class ViewTest extends TestCase
         $this->assertStringContainsString('src/Resources/views', $lastPath);
     }
 
-    /** @test */
-    public function flags_blade_view_can_be_rendered()
+    public function test_flags_blade_view_can_be_rendered()
     {
         $view = view('language::flags');
 
@@ -46,8 +43,7 @@ class ViewTest extends TestCase
         $this->assertStringContainsString('<ul', $html);
     }
 
-    /** @test */
-    public function flag_view_uses_configured_width()
+    public function test_flag_view_uses_configured_width()
     {
         config(['language.flags.width' => '30px']);
 
@@ -58,8 +54,7 @@ class ViewTest extends TestCase
         $this->assertStringContainsString('30px', $html);
     }
 
-    /** @test */
-    public function flags_view_uses_configured_classes()
+    public function test_flags_view_uses_configured_classes()
     {
         config(['language.flags.ul_class' => 'language-list']);
 
@@ -70,8 +65,7 @@ class ViewTest extends TestCase
         $this->assertStringContainsString('language-list', $html);
     }
 
-    /** @test */
-    public function flag_view_uses_smart_path_resolution()
+    public function test_flag_view_uses_smart_path_resolution()
     {
         $view = view('language::flag', ['code' => 'tr', 'name' => 'Turkish']);
 
