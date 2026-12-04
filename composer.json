@@ -35,6 +35,9 @@
         },
         "files": [
             "src/helpers.php"
+        ],
+        "exclude-from-classmap": [
+            "src/Migrations/"
         ]
     },
     "autoload-dev": {
