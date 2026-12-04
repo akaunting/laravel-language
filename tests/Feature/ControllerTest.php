@@ -72,6 +72,26 @@ class ControllerTest extends TestCase
     }
 
     /** @test */
+    public function back_route_does_not_redirect_to_another_language_route()
+    {
+        // Previous url is another switch link: following it would switch back to tr and loop
+        $response = $this->withSession(['_previous.url' => 'http://localhost/languages/tr/back'])
+            ->get('/languages/en/back');
+
+        $response->assertRedirect('http://localhost');
+        $response->assertSessionHas('locale', 'en');
+    }
+
+    /** @test */
+    public function back_route_still_redirects_to_normal_previous_page()
+    {
+        $response = $this->withSession(['_previous.url' => 'http://localhost/products/languages'])
+            ->get('/languages/en/back');
+
+        $response->assertRedirect('http://localhost/products/languages');
+    }
+
+    /** @test */
     public function controller_stores_locale_in_session_for_guests()
     {
         $response = $this->get('/languages/es/back');
