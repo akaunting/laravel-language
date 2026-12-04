@@ -23,8 +23,11 @@ class Language extends Controller
             $locale = config('app.locale');
         }
 
-        if (Auth::check()) {
-            Auth::user()->setAttribute('locale', $locale)->save();
+        $user = Auth::user();
+
+        // Save to the user only if the users table has the locale column (migration published)
+        if ($user instanceof \Illuminate\Database\Eloquent\Model && array_key_exists('locale', $user->getAttributes())) {
+            $user->setAttribute('locale', $locale)->save();
         } else {
             $request->session()->put('locale', $locale);
         }
@@ -63,8 +66,8 @@ class Language extends Controller
             ? $this->getUrlFromReferer($locale, $request)
             : $this->getUrlFromSession($locale, $request);
 
-        // Prevent redirect loop when the back url is the language route itself
-        if (!$url || $url === $request->fullUrl() || $url === $request->url()) {
+        // Never redirect to a language route, it would switch the locale again or loop
+        if (!$url || $this->isLanguageRoute($url)) {
             $url = config('language.url') ? url('/' . $locale) : url('/');
         }
 
@@ -127,5 +130,27 @@ class Language extends Controller
         }
 
         return $url;
+    }
+
+    /**
+     * Check if the url points to one of the language routes.
+     *
+     * @param string $url
+     *
+     * @return bool
+     */
+    private function isLanguageRoute(string $url): bool
+    {
+        $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
+        $prefix = trim((string) config('language.prefix'), '/');
+
+        if ($prefix !== '' && strpos($path . '/', $prefix . '/') !== 0) {
+            return false;
+        }
+
+        $segments = explode('/', $prefix === '' ? $path : substr($path, strlen($prefix)));
+        $segments = array_values(array_filter($segments, 'strlen'));
+
+        return count($segments) === 2 && in_array($segments[1], ['back', 'home'], true);
     }
 }

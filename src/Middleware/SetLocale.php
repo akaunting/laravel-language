@@ -172,8 +172,10 @@ class SetLocale
     {
         $user = auth()->user();
 
-        if ($user->locale) {
+        if (!empty($user->locale) && is_string($user->locale)) {
             $this->setLocale($user->locale);
+        } elseif (session()->has('locale')) {
+            $this->setLocale(session('locale'));
         } else {
             $this->setDefaultLocale();
         }
