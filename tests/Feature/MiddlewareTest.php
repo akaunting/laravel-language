@@ -7,8 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 class MiddlewareTest extends TestCase
 {
-    /** @test */
-    public function it_sets_locale_from_request_parameter()
+    public function test_it_sets_locale_from_request_parameter()
     {
         Route::middleware(['web', 'language'])->get('/test', function () {
             return response(app()->getLocale());
@@ -20,8 +19,7 @@ class MiddlewareTest extends TestCase
         $this->assertEquals('tr', $response->content());
     }
 
-    /** @test */
-    public function it_does_not_set_invalid_locale()
+    public function test_it_does_not_set_invalid_locale()
     {
         Route::middleware(['web', 'language'])->get('/test', function () {
             return response(app()->getLocale());
@@ -33,8 +31,7 @@ class MiddlewareTest extends TestCase
         $this->assertEquals('en', $response->content());
     }
 
-    /** @test */
-    public function it_sets_default_locale_when_auto_is_disabled()
+    public function test_it_sets_default_locale_when_auto_is_disabled()
     {
         config(['language.auto' => false]);
 
@@ -48,8 +45,7 @@ class MiddlewareTest extends TestCase
         $this->assertEquals('en', $response->content());
     }
 
-    /** @test */
-    public function it_sets_locale_from_session()
+    public function test_it_sets_locale_from_session()
     {
         Route::middleware(['web', 'language'])->get('/test', function () {
             return response(app()->getLocale());
@@ -61,8 +57,7 @@ class MiddlewareTest extends TestCase
         $this->assertEquals('fr', $response->content());
     }
 
-    /** @test */
-    public function it_sets_carbon_locale_when_enabled()
+    public function test_it_sets_carbon_locale_when_enabled()
     {
         config(['language.carbon' => true]);
 
@@ -76,8 +71,7 @@ class MiddlewareTest extends TestCase
         $this->assertEquals('tr', $response->content());
     }
 
-    /** @test */
-    public function it_handles_long_language_codes_for_carbon()
+    public function test_it_handles_long_language_codes_for_carbon()
     {
         config(['language.carbon' => true, 'language.mode.code' => 'long']);
 
@@ -93,40 +87,35 @@ class MiddlewareTest extends TestCase
         $this->assertEquals('en', $response->content());
     }
 
-    /** @test */
-    public function it_sets_locale_from_browser_when_auto_is_enabled()
+    public function test_it_sets_locale_from_browser_when_auto_is_enabled()
     {
         config(['language.auto' => true]);
 
         $this->assertBrowserLocale('tr-TR,tr;q=0.9,en-US;q=0.8', 'tr');
     }
 
-    /** @test */
-    public function it_respects_accept_language_quality_values()
+    public function test_it_respects_accept_language_quality_values()
     {
         config(['language.auto' => true]);
 
         $this->assertBrowserLocale('en;q=0.5,de;q=0.9,fr;q=0.7', 'de');
     }
 
-    /** @test */
-    public function it_skips_browser_languages_that_are_not_allowed()
+    public function test_it_skips_browser_languages_that_are_not_allowed()
     {
         config(['language.auto' => true, 'language.allowed' => ['de', 'fr', 'it'], 'app.locale' => 'de']);
 
         $this->assertBrowserLocale('en-US,en;q=0.9,fr;q=0.8', 'fr');
     }
 
-    /** @test */
-    public function it_falls_back_to_app_locale_when_no_browser_language_is_allowed()
+    public function test_it_falls_back_to_app_locale_when_no_browser_language_is_allowed()
     {
         config(['language.auto' => true]);
 
         $this->assertBrowserLocale('ja-JP,ja;q=0.9', 'en');
     }
 
-    /** @test */
-    public function it_falls_back_to_app_locale_without_accept_language_header()
+    public function test_it_falls_back_to_app_locale_without_accept_language_header()
     {
         // Crawlers like Googlebot send no Accept-Language header
         config(['language.auto' => true]);
@@ -143,8 +132,7 @@ class MiddlewareTest extends TestCase
             ->assertJson(['locale' => 'en', 'carbon' => 'en']);
     }
 
-    /** @test */
-    public function it_matches_browser_language_with_long_codes()
+    public function test_it_matches_browser_language_with_long_codes()
     {
         config(['language.auto' => true, 'language.mode.code' => 'long', 'language.allowed' => ['en-GB', 'de-DE'], 'app.locale' => 'en-GB']);
 
@@ -152,8 +140,7 @@ class MiddlewareTest extends TestCase
         $this->assertBrowserLocale('en-gb', 'en-GB');
     }
 
-    /** @test */
-    public function it_matches_browser_language_through_language_list()
+    public function test_it_matches_browser_language_through_language_list()
     {
         config(['language.auto' => true, 'language.allowed' => ['en', 'cn']]);
 

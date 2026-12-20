@@ -103,7 +103,7 @@ class Language
     public static function allowed(?string $locale = null)
     {
         if ($locale) {
-            return in_array($locale, array_keys(self::allowed()));
+            return in_array($locale, array_keys(self::allowed()), true);
         }
 
         if (config('language.allowed')) {
@@ -123,10 +123,10 @@ class Language
     public static function names(array $codes): array
     {
         // Get mode
-        $mode = config('language.mode');
+        $mode = self::mode();
 
         // Get languages from config
-        $languages = config('language.all');
+        $languages = config('language.all') ?: [];
 
         $array = [];
 
@@ -135,8 +135,8 @@ class Language
             $lang_name = 'Unknown';
 
             foreach ($languages as $language) {
-                if ($language[$mode['code']] == $code) {
-                    $lang_name = $language[$mode['name']];
+                if (($language[$mode['code']] ?? null) === $code) {
+                    $lang_name = $language[$mode['name']] ?? $lang_name;
                 }
             }
 
@@ -156,10 +156,10 @@ class Language
     public static function codes(array $langs): array
     {
         // Get mode
-        $mode = config('language.mode');
+        $mode = self::mode();
 
         // Get languages from config
-        $languages = config('language.all');
+        $languages = config('language.all') ?: [];
 
         $array = [];
 
@@ -168,8 +168,8 @@ class Language
             $lang_code = 'unk';
 
             foreach ($languages as $language) {
-                if ($language[$mode['name']] == $lang) {
-                    $lang_code = $language[$mode['code']];
+                if (($language[$mode['name']] ?? null) === $lang) {
+                    $lang_code = $language[$mode['code']] ?? $lang_code;
                 }
             }
 
@@ -189,10 +189,10 @@ class Language
     public static function directions(array $codes): array
     {
         // Get mode
-        $mode = config('language.mode');
+        $mode = self::mode();
 
         // Get languages from config
-        $languages = config('language.all');
+        $languages = config('language.all') ?: [];
 
         $array = [];
 
@@ -201,8 +201,8 @@ class Language
             $direction = 'ltr';
 
             foreach ($languages as $language) {
-                if ($language[$mode['code']] == $code) {
-                    $direction = $language['direction'];
+                if (($language[$mode['code']] ?? null) === $code) {
+                    $direction = $language['direction'] ?? $direction;
                 }
             }
 
@@ -268,10 +268,10 @@ class Language
         $long = 'en-GB';
 
         // Get languages from config
-        $languages = config('language.all');
+        $languages = config('language.all') ?: [];
 
         foreach ($languages as $language) {
-            if ($language['short'] !== $short) {
+            if (($language['short'] ?? null) !== $short || !isset($language['long'])) {
                 continue;
             }
 
@@ -297,10 +297,10 @@ class Language
         $short = 'en';
 
         // Get languages from config
-        $languages = config('language.all');
+        $languages = config('language.all') ?: [];
 
         foreach ($languages as $language) {
-            if ($language['long'] !== $long) {
+            if (($language['long'] ?? null) !== $long || !isset($language['short'])) {
                 continue;
             }
 
@@ -368,5 +368,20 @@ class Language
         }
 
         return asset('vendor/akaunting/language/src/Resources/assets/img/flags/' . $code . '.png');
+    }
+
+    /**
+     * Get the code and name mode with defaults for missing values.
+     *
+     * @return array{code: string, name: string}
+     **/
+    protected static function mode(): array
+    {
+        $mode = (array) config('language.mode', []);
+
+        return [
+            'code' => in_array($mode['code'] ?? null, ['short', 'long'], true) ? $mode['code'] : 'short',
+            'name' => in_array($mode['name'] ?? null, ['native', 'english'], true) ? $mode['name'] : 'native',
+        ];
     }
 }

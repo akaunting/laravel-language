@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ master, main ]
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -100,7 +104,7 @@ jobs:
             php: 8.4
             testbench: 9.*
 
-          # Laravel 12 - PHP 8.2, 8.3, 8.4
+          # Laravel 12 - PHP 8.2, 8.3, 8.4, 8.5
           - laravel: 12.*
             php: 8.2
             testbench: 10.*
@@ -110,6 +114,20 @@ jobs:
           - laravel: 12.*
             php: 8.4
             testbench: 10.*
+          - laravel: 12.*
+            php: 8.5
+            testbench: 10.*
+
+          # Laravel 13 - PHP 8.3, 8.4, 8.5
+          - laravel: 13.*
+            php: 8.3
+            testbench: 11.*
+          - laravel: 13.*
+            php: 8.4
+            testbench: 11.*
+          - laravel: 13.*
+            php: 8.5
+            testbench: 11.*
 
     name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }}
 
@@ -124,12 +142,11 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv
           coverage: none
 
-      - name: Setup problem matchers
-        run: |
-          echo "::add-matcher::${{ runner.tool_cache }}/php.json"
-          echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
-
+      # Laravel 5.8 - 11 are EOL and every release has published security advisories.
+      # Composer 2.9+ refuses to install them, so blocking is disabled for the test install only.
       - name: Install dependencies
+        env:
+          COMPOSER_NO_SECURITY_BLOCKING: 1
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-interaction --no-update
           composer update --prefer-stable --prefer-dist --no-interaction

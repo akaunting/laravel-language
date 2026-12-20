@@ -6,8 +6,7 @@ use Akaunting\Language\Tests\TestCase;
 
 class RouteTest extends TestCase
 {
-    /** @test */
-    public function language_routes_are_registered_when_enabled()
+    public function test_language_routes_are_registered_when_enabled()
     {
         config(['language.route' => true]);
 
@@ -17,8 +16,7 @@ class RouteTest extends TestCase
         $this->assertTrue(\Illuminate\Support\Facades\Route::has('language::back'));
     }
 
-    /** @test */
-    public function language_home_route_is_registered_when_enabled()
+    public function test_language_home_route_is_registered_when_enabled()
     {
         config(['language.route' => true, 'language.home' => true]);
 
@@ -28,8 +26,7 @@ class RouteTest extends TestCase
         $this->assertTrue(\Illuminate\Support\Facades\Route::has('language::home'));
     }
 
-    /** @test */
-    public function routes_use_configured_prefix()
+    public function test_routes_use_configured_prefix()
     {
         // Routes are registered at boot time, config changes after won't affect them
         // So we'll just verify the default prefix 'languages' is used
@@ -38,8 +35,7 @@ class RouteTest extends TestCase
         $this->assertStringContainsString('languages', $backUrl);
     }
 
-    /** @test */
-    public function routes_have_web_middleware()
+    public function test_routes_have_web_middleware()
     {
         $route = \Illuminate\Support\Facades\Route::getRoutes()->getByName('language::back');
 
@@ -47,8 +43,7 @@ class RouteTest extends TestCase
         $this->assertContains('web', $route->gatherMiddleware());
     }
 
-    /** @test */
-    public function routes_have_language_middleware()
+    public function test_routes_have_language_middleware()
     {
         $route = \Illuminate\Support\Facades\Route::getRoutes()->getByName('language::back');
 

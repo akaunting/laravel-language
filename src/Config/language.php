@@ -28,7 +28,18 @@ return [
     | Add Language Code
     |--------------------------------------------------------------------------
     |
-    | This option will add the language code to the redirected url
+    | Enable this only if your app puts the language code in the url, like
+    | /en/products and /tr/products. After switching the language, the home
+    | and back routes then redirect to the url with the new language code:
+    |
+    |   home: /languages/en/home => /en
+    |   back: /tr/products/5     => /en/products/5  (/products/5 => /en/products/5)
+    |
+    | Without it, the back route would return to /tr/products/5 and the page
+    | would stay in the old language.
+    |
+    | This package does not read the language code from the url. Your app
+    | must define the /{locale} routes and set the locale from that segment.
     |
     */
     'url'          => false,

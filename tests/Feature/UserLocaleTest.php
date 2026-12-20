@@ -8,8 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 class UserLocaleTest extends TestCase
 {
-    /** @test */
-    public function it_saves_locale_to_user_when_locale_column_exists()
+    public function test_it_saves_locale_to_user_when_locale_column_exists()
     {
         $user = $this->makeUser(['id' => 1, 'locale' => 'en']);
 
@@ -19,8 +18,7 @@ class UserLocaleTest extends TestCase
         $this->assertTrue($user->saved);
     }
 
-    /** @test */
-    public function it_stores_locale_in_session_when_user_has_no_locale_column()
+    public function test_it_stores_locale_in_session_when_user_has_no_locale_column()
     {
         $user = $this->makeUser(['id' => 1]);
 
@@ -29,14 +27,12 @@ class UserLocaleTest extends TestCase
         $this->assertFalse($user->saved);
     }
 
-    /** @test */
-    public function it_uses_user_locale_for_authenticated_users()
+    public function test_it_uses_user_locale_for_authenticated_users()
     {
         $this->assertLocaleFor($this->makeUser(['id' => 1, 'locale' => 'de']), ['locale' => 'fr'], 'de');
     }
 
-    /** @test */
-    public function it_uses_session_locale_when_user_has_no_locale()
+    public function test_it_uses_session_locale_when_user_has_no_locale()
     {
         $this->assertLocaleFor($this->makeUser(['id' => 1]), ['locale' => 'fr'], 'fr');
     }

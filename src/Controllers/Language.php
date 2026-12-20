@@ -63,73 +63,57 @@ class Language extends Controller
         $this->setLocale($locale, $request);
 
         $url = config('language.back', 'session') === 'referer'
-            ? $this->getUrlFromReferer($locale, $request)
-            : $this->getUrlFromSession($locale, $request);
+            ? $request->headers->get('referer')
+            : $request->session()->previousUrl();
 
-        // Never redirect to a language route, it would switch the locale again or loop
-        if (!$url || $this->isLanguageRoute($url)) {
-            $url = config('language.url') ? url('/' . $locale) : url('/');
+        // Never redirect to another site, or to a language route (it would switch the locale again or loop)
+        if (!$url || !$this->isSafeUrl($url, $request) || $this->isLanguageRoute($url)) {
+            return redirect(config('language.url') ? url('/' . $locale) : url('/'));
         }
 
-        return redirect($url);
+        return redirect(config('language.url') ? $this->localizeUrl($url, $locale) : $url);
     }
 
     /**
-     * Get URL from session.
+     * Put the locale as the first path segment of the url, replacing an existing locale.
      *
-     * @param string                   $locale
-     * @param \Illuminate\Http\Request $request
+     * http://site.com/tr/products/5?page=2 => http://site.com/en/products/5?page=2
+     * http://site.com/products/5           => http://site.com/en/products/5
+     *
+     * @param string $url
+     * @param string $locale
      *
      * @return string
      */
-    private function getUrlFromSession(string $locale, Request $request): string
+    private function localizeUrl(string $url, string $locale): string
     {
-        $session = $request->session();
+        $parts = parse_url($url);
 
-        if (config('language.url')) {
-            $app_url = config('app.url');
-            $previous_url = substr(str_replace($app_url, '', $session->previousUrl()), 7);
-
-            if (strlen($previous_url) === 3) {
-                $previous_url = substr($previous_url, 3);
-            } else {
-                $previous_url = substr($previous_url, strrpos($previous_url, '/') + 1);
-            }
-
-            $url = rtrim($app_url, '/') . '/' . $locale . '/' . ltrim($previous_url, '/');
-
-            $session->setPreviousUrl($url);
+        if ($parts === false) {
+            return $url;
         }
 
-        return $session->previousUrl() ?? config('app.url');
-    }
+        $segments = array_values(array_filter(explode('/', $parts['path'] ?? ''), 'strlen'));
 
-    /**
-     * Get URL from referer.
-     *
-     * @param string                   $locale
-     * @param \Illuminate\Http\Request $request
-     *
-     * @return string|null
-     */
-    private function getUrlFromReferer(string $locale, Request $request): ?string
-    {
-        $url = $request->headers->get('referer');
-
-        if (config('language.url')) {
-            $app_url = config('app.url');
-            $url = substr(str_replace($app_url, '', $url), 7);
-
-            if (strlen($url) === 3) {
-                $url = substr($url, 3);
-            } else {
-                $url = substr($url, strrpos($url, '/') + 1);
-            }
-
-            $url = rtrim($app_url, '/') . '/' . $locale . '/' . ltrim($url, '/');
+        if (isset($segments[0]) && language()->allowed($segments[0])) {
+            $segments[0] = $locale;
+        } else {
+            array_unshift($segments, $locale);
         }
 
-        return $url;
+        $result = '';
+
+        if (isset($parts['host'])) {
+            $result .= (isset($parts['scheme']) ? $parts['scheme'] . ':' : '') . '//';
+            $result .= isset($parts['user']) ? $parts['user'] . (isset($parts['pass']) ? ':' . $parts['pass'] : '') . '@' : '';
+            $result .= $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+        }
+
+        $result .= '/' . implode('/', $segments);
+        $result .= isset($parts['query']) ? '?' . $parts['query'] : '';
+        $result .= isset($parts['fragment']) ? '#' . $parts['fragment'] : '';
+
+        return $result;
     }
 
     /**
@@ -152,5 +136,38 @@ class Language extends Controller
         $segments = array_values(array_filter($segments, 'strlen'));
 
         return count($segments) === 2 && in_array($segments[1], ['back', 'home'], true);
+    }
+
+    /**
+     * Check if the url stays on this application.
+     *
+     * @param string                   $url
+     * @param \Illuminate\Http\Request $request
+     *
+     * @return bool
+     */
+    private function isSafeUrl(string $url, Request $request): bool
+    {
+        $parts = parse_url($url);
+
+        if ($parts === false) {
+            return false;
+        }
+
+        // Relative path like /products, but not protocol relative //evil.com
+        if (!isset($parts['host'])) {
+            return !isset($parts['scheme']) && strpos($url, '//') !== 0 && strpos($url, '\\') === false;
+        }
+
+        if (isset($parts['scheme']) && !in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+            return false;
+        }
+
+        $hosts = array_filter([
+            $request->getHost(),
+            parse_url((string) config('app.url'), PHP_URL_HOST),
+        ]);
+
+        return in_array(strtolower($parts['host']), array_map('strtolower', $hosts), true);
     }
 }
